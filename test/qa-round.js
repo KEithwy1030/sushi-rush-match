@@ -8,7 +8,7 @@ const ROOT=path.join(__dirname,'..');
 const SHOTS=path.join(ROOT,'test','shots');fs.mkdirSync(SHOTS,{recursive:true});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const results={checks:[],consoleErrors:[],failedRequests:[]};
-function check(name,ok,extra){results.checks.push(name+':'+(ok?'OK':'FAIL')+(extra?'('+extra+')':''));if(!ok)results.failed=true}
+function check(name,ok,extra){const line=name+':'+(ok?'OK':'FAIL')+(extra?'('+extra+')':'');console.log(line);results.checks.push(line);if(!ok)results.failed=true}
 
 class Page{
   constructor(ws){this.ws=ws;this.msgId=0;this.pending=new Map();
@@ -112,7 +112,11 @@ async function main(){
       await sleep(1800);
       if(await page.evalJs(`!!document.getElementById('winNext')`)){await page.clickEl('#winNext');await sleep(600);
         check('路线三选一出现',await page.evalJs(`document.querySelectorAll('.routeCard').length===3`));
-        await page.shot('qa-route-zh.png');await page.clickEl('.routeCard[data-route="orders"]');}
+        await page.shot('qa-route-zh.png');
+        check('开局助推四选一',await page.evalJs(`document.querySelectorAll('.boostBtn').length===4`));
+        await page.clickEl('.boostBtn[data-boost="bomb"]');
+        await page.clickEl('.routeCard[data-route="orders"]');await sleep(700);
+        check('炸弹助推生效',await page.evalJs(`window.gameState().specials.some(x=>x.sp==='bomb')`));}
       else if(await page.evalJs(`!!document.getElementById('loseRetry')`))await page.clickEl('#loseRetry');
       await sleep(800);
       s=await playUntil(page,st=>st.rushCount>=1||st.panelOpen,30);
@@ -180,7 +184,8 @@ async function main(){
         if(canClaim){await page.clickEl('#claimSignin');clickLog.push('signin:claimed')}}
       if(name==='levels'){
         const lockedDisabled=await page.evalJs(`[...document.querySelectorAll('.lvBtn.locked')].every(b=>b.disabled)`);
-        clickLog.push('levels-locked-disabled:'+lockedDisabled);}
+        clickLog.push('levels-locked-disabled:'+lockedDisabled);
+        check('星星宝箱条存在',await page.evalJs(`!!document.getElementById('chestBtn')`));}
       if(name==='menu'){
         await page.clickEl('#menuSound');clickLog.push('menu-sound:ok');
         await page.clickEl('#menuSound');
@@ -227,6 +232,8 @@ async function main(){
     await page.evalJs('window.__sushi.openRoute(6)');await sleep(500);
     check('英文路线三选一',await page.evalJs(`document.querySelectorAll('.routeCard').length===3&&document.getElementById('panel').innerText.includes('Order Route')`));
     await page.shot('qa-route-en.png');
+    check('英文开局助推四选一',await page.evalJs(`document.querySelectorAll('.boostBtn').length===4`));
+    await page.clickEl('.boostBtn[data-boost="moves"]');
     await page.clickEl('.routeCard[data-route="calm"]');await sleep(700);
     check('英文路线选定进关',(await page.state()).route==='calm'&&!(await page.state()).panelOpen);
     await page.shot('qa-09-board-en.png');
