@@ -14,10 +14,10 @@
 ## 资产清单（开工列全，交付对账）
 | 类 | 数量 | 源图 | 显示尺寸 |
 |---|---|---|---|
-| 寿司棋子（6食材+彩虹+姜） | 8 | assets-src/tiles-sheet.png 4x2 | 棋盘格 ~44px、气泡 20px |
-| 顾客立绘（图鉴12人） | 12 | assets-src/customers-sheet.png 4x3 | 首屏 60px、图鉴 66px |
-| 餐厅背景（场景条+页面底+棋盘底纹） | 1 | assets-src/restaurant-bg.png | 场景条全宽、body 覆盖 |
-| 装修图标（32件）+道具3+金币1 | 36 | assets-src/decor-sheet.png 6x6 | 装修格 ~52px、道具钮 26px、场景摆件 |
+| 寿司棋子（6食材+彩虹+姜） | 8 | assets-src/tiles-sheet.webp 4x2 | 棋盘格 ~44px、气泡 20px |
+| 顾客立绘（图鉴12人） | 12 | assets-src/customers-sheet.webp 4x3 | 首屏 60px、图鉴 66px |
+| 餐厅背景（场景条+页面底+棋盘底纹） | 1 | assets-src/restaurant-bg.webp | 场景条全宽、body 覆盖 |
+| 装修图标（32件）+道具3+金币1 | 36 | assets-src/decor-sheet.webp 6x6 | 装修格 ~52px、道具钮 26px、场景摆件 |
 | 特殊寿司标记（行/列/炸弹） | 程序描边环+箭头叠加在生图棋子上 | — | 格内 |
 | favicon | 复用三文鱼棋子图 | — | 16px |
 
