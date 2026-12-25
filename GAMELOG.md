@@ -47,4 +47,4 @@
 - P1 双开页签：storage 事件+切回前台同步，进度字段取并集/最大值只进不退，金币道具取较新端，旧 rev 写回被挡并覆盖回去。真浏览器双页签验同步与旧档回滚攻击均挡住。
 - P2：顶部按钮/药丸/关闭钮 ≥44px（实测 44x44）；同屏顾客去重（spawnCustomer 排除在场 cid）；分享复制不算成功——Web Share 成功直发，复制路径须二次确认且确认钮延迟3秒防刷（取消不发奖已验）；庆祝期金币先入账再播动画；坏存档深合并+类型清洗（5种坏档不崩）；Esc 关弹窗；内部/测试流量不发埋点网络。
 - 验收：test/qa-round.js 真浏览器 390x844 全项通过——盲测打到 Rush、全按钮全弹窗中英各一遍（装修购买/签到领取/道具三件/遮罩与Esc关闭）、存档刷新保留、重置、坏档、双页签，0 控制台报错、0 失败请求，截图 test/shots/qa-*.png。
-- 部署：deploy.py 新仓库 sushi-rush-match，试玩 https://keithwy1030.github.io/sushi-rush-match/ （默认中文），线上 index.html 与本地逐字节核对；crazygames-single/index.html 同步并强制英文（默认en+忽略?lang/存档+切换锁定en，与主文件仅3行差异）。
+- 部署：deploy.py 新仓库 sushi-rush-match（main d21d74f5f0 / gh-pages 72e120f284），试玩 https://keithwy1030.github.io/sushi-rush-match/ （默认中文），线上 index.html 与本地逐字节一致（121103 字节，md5 ec4de0f4b35ff55479851ce03c9d8a89，Pages 构建期先 404 约1分钟后一致）；crazygames-single/index.html 同步并强制英文（默认en+忽略?lang/存档+切换锁定en，与主文件仅3行差异）。
