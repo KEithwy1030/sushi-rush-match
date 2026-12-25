@@ -105,23 +105,31 @@ async function main(){
 
     /* 陌生人盲测：真拖拽打到 Rush Hour（L1 内或 L2 内必现） */
     const t0=Date.now();
-    s=await playUntil(page,st=>st.rushCount>=1||st.panelOpen,16);
+    s=await playUntil(page,st=>st.rushCount>=1||st.panelOpen,30);
     let rushAt=null;
     if(s.rushCount>=1)rushAt={level:s.level,movesUsed:s.movesUsed,elapsed:s.elapsed,wallSec:Math.round((Date.now()-t0)/1000)};
     if(!rushAt&&s.panelOpen){
       await sleep(1800);
-      if(await page.evalJs(`!!document.getElementById('winNext')`))await page.clickEl('#winNext');
+      if(await page.evalJs(`!!document.getElementById('winNext')`)){await page.clickEl('#winNext');await sleep(600);
+        check('路线三选一出现',await page.evalJs(`document.querySelectorAll('.routeCard').length===3`));
+        await page.shot('qa-route-zh.png');await page.clickEl('.routeCard[data-route="orders"]');}
       else if(await page.evalJs(`!!document.getElementById('loseRetry')`))await page.clickEl('#loseRetry');
       await sleep(800);
-      s=await playUntil(page,st=>st.rushCount>=1||st.panelOpen,16);
+      s=await playUntil(page,st=>st.rushCount>=1||st.panelOpen,30);
       if(s.rushCount>=1)rushAt={level:s.level,movesUsed:s.movesUsed,elapsed:s.elapsed,wallSec:Math.round((Date.now()-t0)/1000)};
     }
     results.rushAt=rushAt;
     check('盲测真拖拽打到RushHour',!!rushAt,JSON.stringify(rushAt));
+    check('Rush在通关前触发',!!rushAt&&!(await page.state()).won||!!rushAt&&rushAt.movesUsed<20,JSON.stringify(rushAt));
+    check('favicon存在',await page.evalJs(`!!document.querySelector('link[rel="icon"]')`));
+    /* 聚焦顾客真点 */
+    await page.clickEl('.cust');await sleep(300);
+    check('聚焦顾客', (await page.state()).focusCid!==null);
+    await page.clickEl('.cust.focus');await sleep(300);
     await page.shot('qa-02-after-rush.png');
 
     /* 打完当前关 -> 结算；庆祝期金币先入账 */
-    s=await playUntil(page,st=>st.panelOpen,30);
+    s=await playUntil(page,st=>st.panelOpen,40);
     const coinsAtPanelWait=(await page.state()).coins;
     await sleep(2200);s=await page.state();
     results.levelEnd={won:s.won,level:s.level,coins:s.coins,panelOpen:s.panelOpen,coinsBeforePanel:coinsAtPanelWait};
@@ -143,7 +151,14 @@ async function main(){
         check('分享二次确认后发奖',(await page.state()).coins>coinsBefore,
           coinsBefore+'->'+(await page.state()).coins);
       }else check('分享原生成功发奖',nativeShared);
-      await page.clickEl('#winNext');await sleep(900);
+      /* 自愿重开一局再走下一关路线 */
+      await page.clickEl('#winReplay');await sleep(900);
+      const replayState=await page.state();
+      check('自愿重开',!replayState.panelOpen&&replayState.movesUsed===0,'lv='+replayState.level);
+      s=await playUntil(page,st=>st.panelOpen,40);await sleep(2200);
+      if(await page.evalJs(`!!document.getElementById('winNext')`)){await page.clickEl('#winNext');await sleep(600);
+        await page.clickEl('.routeCard[data-route="score"]');await sleep(700);}
+      else if(await page.evalJs(`!!document.getElementById('loseRetry')`)){await page.clickEl('#loseRetry');await sleep(700);}
     }else if(await page.evalJs(`!!document.getElementById('loseRetry')`)){
       await page.clickEl('#loseRetry');await sleep(900);
     }
@@ -209,6 +224,11 @@ async function main(){
       await page.clickEl('.closeX');await sleep(300);
     }
     results.clickLogEn=clickLogEn;
+    await page.evalJs('window.__sushi.openRoute(6)');await sleep(500);
+    check('英文路线三选一',await page.evalJs(`document.querySelectorAll('.routeCard').length===3&&document.getElementById('panel').innerText.includes('Order Route')`));
+    await page.shot('qa-route-en.png');
+    await page.clickEl('.routeCard[data-route="calm"]');await sleep(700);
+    check('英文路线选定进关',(await page.state()).route==='calm'&&!(await page.state()).panelOpen);
     await page.shot('qa-09-board-en.png');
 
     /* 存档刷新保留（语言/金币/解锁） */
@@ -225,15 +245,15 @@ async function main(){
     await page.navigate(url);
     const propSum=st=>st.props.hammer+st.props.shuffle+st.props.time;
     s=await page.state();const propBase=propSum(s);
-    for(let i=0;i<3;i++){await page.evalJs('window.__sushi.startLevel(5)');await sleep(350)}
+    for(let i=0;i<3;i++){await page.evalJs("window.__sushi.startLevel(5,'orders')");await sleep(350)}
     check('bonusProp重开不刷',propSum(await page.state())===propBase);
     await page.evalJs('window.__sushi.startLevel(1)');await sleep(600);
-    s=await playUntil(page,st=>st.panelOpen,20);await sleep(2200);
+    s=await playUntil(page,st=>st.panelOpen,40);await sleep(2200);
     const afterWin1=propSum(await page.state());
     check('bonusProp首次通关+1',s.won&&afterWin1===propBase+1,propBase+'->'+afterWin1+' won='+s.won);
     if(await page.evalJs(`!!document.getElementById('winReplay')`)){
       await page.clickEl('#winReplay');await sleep(700);
-      s=await playUntil(page,st=>st.panelOpen,20);await sleep(2200);
+      s=await playUntil(page,st=>st.panelOpen,40);await sleep(2200);
       check('bonusProp重玩通关不刷',propSum(await page.state())===afterWin1);
       if(await page.evalJs(`!!document.getElementById('winLevels')`)){await page.clickEl('#winLevels');await sleep(400);
         await page.clickEl('.closeX');}
@@ -276,12 +296,18 @@ async function main(){
     await page.clickEl('#menuBtn');await page.clickEl('#menuReset');await sleep(400);
     await page.clickEl('#resetYes');await sleep(800);
     s=await page.state();
-    check('重置存档',s.level===1&&s.unlocked===1&&s.coins===120,`level=${s.level} coins=${s.coins}`);
+    check('重置存档',s.level===1&&s.unlocked===1&&s.coins===40,`level=${s.level} coins=${s.coins}`);
 
     /* 后期关卡画面 + 顾客去重抽样 */
     let dupFound=false;
-    for(const lv of[1,6,15,30,45,60]){
-      await page.evalJs(`window.__sushi.startLevel(${lv})`);await sleep(450);
+    for(const lv of[1,6,15,30,35,45,60]){
+      await page.evalJs(`window.__sushi.startLevel(${lv},'calm')`);await sleep(450);
+      if(lv===35){await page.shot('qa-12-level35.png');
+        const overflow=await page.evalJs(`(()=>{const sc=document.getElementById('sceneWrap').getBoundingClientRect();
+          return [...document.querySelectorAll('.bubble')].map(b=>{const r=b.getBoundingClientRect();
+            return Math.round(r.left-sc.left)+','+Math.round(sc.right-r.right)}).join(' ')})()`);
+        results.bubbleMargins=overflow;
+        check('L35三气泡不溢出',overflow.split(' ').every(p=>p.split(',').every(v=>+v>=-1)),overflow);}
       const st=await page.state();
       if(new Set(st.customers.map(c=>c.cid)).size!==st.customers.length)dupFound=true;
       if(lv===45)await page.shot('qa-11-level45.png');

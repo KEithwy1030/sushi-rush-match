@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>寿司连锁 Sushi Rush Match</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🍣%3C/text%3E%3C/svg%3E">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--ink:#fff7ea;--gold:#ffc94d;--red:#ff5a5a;--panel:#2a2140;--panel2:#372b55;--line:#574a85}
@@ -36,6 +37,12 @@ body{font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe 
 #goalText{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #goalTrack{height:10px;border-radius:6px;background:rgba(0,0,0,.45);margin-top:3px;overflow:hidden;border:1px solid rgba(255,255,255,.14)}
 #goalFill{height:100%;width:0%;border-radius:6px;background:linear-gradient(90deg,#ffb03a,#ffd94d);transition:width .35s}
+#rushMeterWrap{height:6px;border-radius:4px;background:rgba(0,0,0,.45);margin-top:3px;overflow:hidden;border:1px solid rgba(255,140,80,.35)}
+#rushMeterFill{height:100%;width:0%;background:linear-gradient(90deg,#ff5a5a,#ff9a3a,#ffd94d);transition:width .35s}
+.routeCard{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:2px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(20,14,40,.55));color:var(--ink);border-radius:16px;padding:11px 12px;margin-top:10px;cursor:pointer;min-height:64px}
+.routeCard:active{transform:translateY(2px)}
+.routeCard .ric{font-size:32px}.routeCard .rt{font-size:17px;font-weight:900}.routeCard .rd{font-size:12.5px;font-weight:700;opacity:.88;line-height:1.35}
+.routeCard .rg{margin-left:auto;font-size:14px;font-weight:900;color:var(--gold);white-space:nowrap;text-align:right}
 #scoreBox{text-align:right;min-width:64px}
 #scoreNum{font-size:19px;font-weight:900;line-height:1.05}
 #scoreBox small{font-size:10px;font-weight:700;opacity:.8}
@@ -43,24 +50,26 @@ body{font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe 
 @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.14)}}
 /* ---------- scene + customers ---------- */
 #sceneWrap{width:100%;position:relative;border-radius:16px;overflow:hidden;border:2px solid #6b4a2f;box-shadow:0 4px 0 rgba(0,0,0,.35),inset 0 0 0 2px rgba(255,220,160,.15);flex:none}
-#sceneCv{display:block;width:100%;height:118px}
-@media (min-height:720px){#sceneCv{height:142px}.cust canvas.face{width:70px;height:70px}}
-#customers{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:space-around;padding:6px 4px 2px;pointer-events:none}
-.cust{width:31%;max-width:150px;display:flex;flex-direction:column;align-items:center;transition:transform .3s,opacity .3s}
+#sceneCv{display:block;width:100%;height:132px}
+@media (min-height:720px){#sceneCv{height:150px}.cust canvas.face{width:60px;height:60px}}
+#customers{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:space-around;padding:40px 2px 2px;pointer-events:none}
+.cust{width:32%;max-width:150px;min-width:0;display:flex;flex-direction:column;align-items:center;transition:transform .3s,opacity .3s;pointer-events:auto;cursor:pointer}
 .cust.enter{animation:custIn .45s cubic-bezier(.2,1.6,.4,1)}
 .cust.leaveHappy{transform:translateY(-14px) scale(1.06);opacity:0}
 .cust.leaveAngry{transform:translateX(26px);opacity:0}
 @keyframes custIn{from{transform:translateX(-46px);opacity:0}to{transform:none;opacity:1}}
-.bubble{background:#fffdf4;color:#3a2a18;border-radius:12px;padding:3px 7px 4px;box-shadow:0 3px 0 rgba(0,0,0,.25);position:relative;min-width:74px;text-align:center}
+.bubble{background:#fffdf4;color:#3a2a18;border-radius:12px;padding:2px 4px 3px;box-shadow:0 3px 0 rgba(0,0,0,.25);position:relative;max-width:100%;text-align:center;white-space:nowrap}
+.cust.focus .bubble{outline:3px solid var(--gold);box-shadow:0 0 0 2px #8a4b12,0 3px 0 rgba(0,0,0,.25)}
+.cust.focus .cname{background:#8a4b12}
 .bubble:after{content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border:6px solid transparent;border-top-color:#fffdf4;border-bottom:0}
-.bubble .want{display:inline-flex;align-items:center;gap:2px;font-weight:900;font-size:16px;margin:0 2px}
-.bubble .want canvas{width:24px;height:24px}
+.bubble .want{display:inline-flex;align-items:center;gap:1px;font-weight:900;font-size:14px;margin:0 1px}
+.bubble .want canvas{width:20px;height:20px}
 .bubble .want.done{opacity:.35;text-decoration:line-through}
 .patience{height:7px;border-radius:4px;background:rgba(0,0,0,.18);margin-top:3px;overflow:hidden}
 .patience i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#57d95e,#a4e84d);transition:width .2s linear}
 .patience.warn i{background:linear-gradient(90deg,#ff9a3a,#ffc94d)}
 .patience.danger i{background:linear-gradient(90deg,#ff4d4d,#ff8a5a)}
-.cust canvas.face{width:62px;height:62px;margin-top:5px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+.cust canvas.face{width:52px;height:52px;margin-top:4px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
 .cust .cname{font-size:11px;font-weight:800;background:rgba(20,14,40,.66);padding:1px 8px;border-radius:999px;margin-top:-7px;z-index:1}
 .cust .mood{position:absolute;font-size:20px;animation:moodPop .8s ease-out forwards}
 @keyframes moodPop{0%{transform:scale(.4) translateY(6px);opacity:0}30%{opacity:1}100%{transform:scale(1.25) translateY(-26px);opacity:0}}
@@ -179,7 +188,7 @@ body{font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe 
   </div>
   <div id="goalbar">
     <div id="movesBox"><div id="movesNum">20</div><small id="movesLabel">步数</small></div>
-    <div id="goalMid"><div id="goalText"></div><div id="goalTrack"><div id="goalFill"></div></div></div>
+    <div id="goalMid"><div id="goalText"></div><div id="goalTrack"><div id="goalFill"></div></div><div id="rushMeterWrap" title="Rush"><div id="rushMeterFill"></div></div></div>
     <div id="scoreBox"><div id="hearts">❤️❤️❤️</div><div id="scoreNum">0</div><small id="scoreLabel">分数</small></div>
   </div>
   <div id="sceneWrap"><canvas id="sceneCv"></canvas><div id="customers"></div></div>
@@ -223,41 +232,50 @@ const CUSTOMERS=[
  {id:10,zh:'女王',en:'Queen',skin:'#ffd9c0',hair:'#b8860b',style:'bun',shirt:'#6a2a8a',acc:'crown',fav:5,unlock:42,pat:0.8,tip:1.8},
  {id:11,zh:'寿司神',en:'Sushi God',skin:'#ffe9b8',hair:'#ffffff',style:'beard',shirt:'#c9a227',acc:'halo',fav:0,unlock:51,pat:0.75,tip:2.2},
 ];
-function levelDef(n){
+function levelDef(n,route){
   const endless=n>60,m=endless?60+((n-61)%20):n;
   const types=m<4?5:6;
   const saw=(m%5===0)?1:0; /* 每5关舒缓 */
-  let goal='orders';
-  if(m>=11&&m%3===0)goal='clear';else if(m%3===2)goal='score';
+  const d=(m-1)/59;
   const ice=m>=11?Math.min(12,4+Math.floor((m-10)*0.45)):0;
   const stain=m>=21?Math.min(12,4+Math.floor((m-20)*0.45)):0;
   const conveyor=m>=31?[2,5]:[];
   const ginger=m>=41?Math.min(6,2+Math.floor((m-40)*0.3)):0;
-  /* 难度曲线（机器人三打法校准）：认真胜率 L1约90% 平滑降到 L60约55%，随机后期近0。
-     目标=认真产出速率×步数×难度系数，系数随关卡上升；耐心随关卡收紧。 */
-  const d=(m-1)/59;
-  const fO=0.70+0.66*d-saw*0.05-(m<10?0.12:0),fS=0.62+0.16*d-saw*0.04;
-  let goalN,moves;
-  if(goal==='orders'){
-    moves=m<4?13+m:28-Math.round(5*d)+saw*2;
-    const rate=m<4?0.60:0.345-0.0017*m;
-    goalN=Math.max(3,Math.round(rate*moves*fO));
-  }else if(goal==='score'){
-    moves=22-Math.round(2*d)+saw*2;
-    const rate=m<11?620:m<31?560+2*m:450+9.3*m;
-    goalN=Math.round(rate*moves*fS/100)*100;
-  }else{
-    moves=25-Math.round(4*d)+saw*1;
-    const total=ice+stain+ginger;
-    goalN=Math.min(total,Math.ceil(total*(0.76+0.17*d-saw*0.03)));
+  const obstacles=ice+stain+ginger;
+  /* 单局2-4分钟：26-30步为主，L1 20步。目标按认真产出速率×步数×难度系数，
+     系数随关卡上升，机器人三打法校准（test/bots.js）。 */
+  const ordersGoal=mv=>Math.max(4,Math.round(mv*(0.50-0.16*d)*(0.74+0.30*d-saw*0.04)));
+  const scoreGoal=mv=>Math.round(mv*320*(0.74+0.62*d-saw*0.04)/100)*100;
+  const clearGoal=mv=>Math.min(obstacles,Math.ceil(obstacles*(0.74+0.20*d-saw*0.03)),Math.round((mv||28)*0.95));
+  let goal='orders';
+  if(m>=11&&m%3===0)goal='clear';else if(m%3===2)goal='score';
+  let moves=goal==='orders'?(m<4?18+2*m:30-Math.round(4*d)+saw*2)
+    :goal==='score'?28-Math.round(3*d)+saw*2:30-Math.round(4*d)+saw;
+  let goalN=goal==='orders'?ordersGoal(moves):goal==='score'?scoreGoal(moves):clearGoal(moves);
+  if(n===1){goal='orders';moves=20;goalN=10}
+  if(n===2){goal='orders';moves=22;goalN=11}
+  if(n===3){goal='orders';moves=24;goalN=12}
+  let patience=Math.max(48,76-24*d)+saw*6-(goal==='clear'?4:0);
+  let coinMult=1,scoreMult=1;
+  /* 路线三选一：真取舍——订单路线钱多耐心紧，分数路线分高钱少，稳健路线步多耐心足但钱最少 */
+  const rt=(n===1||!route)?(goal==='score'?'score':goal==='clear'?'calm':'orders'):route;
+  if(route&&n>1){
+    if(rt==='orders'){goal='orders';goalN=Math.max(4,Math.round(ordersGoal(moves)*(obstacles>=18?0.72:obstacles>=10?0.82:0.92)));coinMult=1.5;patience*=0.92}
+    else if(rt==='score'){goal='score';goalN=Math.round(scoreGoal(moves)*(obstacles>=18?0.86:1)/100)*100;scoreMult=1.2;coinMult=0.85;patience*=1.1}
+    else{ /* calm */
+      moves+=2;coinMult=0.65;patience*=1.18;
+      if(obstacles>=6){goal='clear';goalN=clearGoal(moves)}
+      else{goal='orders';goalN=Math.max(4,Math.round(ordersGoal(moves-2)*0.9))}
+    }
   }
-  if(n===1){goal='orders';goalN=6;moves=12}
-  if(n===2){goal='orders';goalN=7;moves=15}
-  if(n===3){goal='orders';goalN=7;moves=16}
-  const patience=Math.max(34,80-m*0.85)+saw*6-(goal==='clear'?4:0);
-  const starBase=goal==='score'?goalN:goal==='orders'?goalN*2200:goalN*700+4000;
+  /* 星级与认真打法对齐：预期分≈步数×每步产出，2星=预期85%，3星=预期112%（打得好3星） */
+  const expScore=moves*(goal==='orders'?380:goal==='clear'?235:320)*(types===5?1.35:1)*scoreMult;
+  const stars=goal==='score'
+    ?[goalN,Math.round(goalN*1.10/100)*100,Math.round(goalN*1.28/100)*100]
+    :[Math.round(expScore*0.55/100)*100,Math.round(expScore*0.85/100)*100,Math.round(expScore*1.12/100)*100];
+  const specialCap=m<=2?2:Math.min(8,3+Math.floor((m-3)/6));
   return{n,moves,goal,goalN,types,patience,customers:m<6?2:3,ice,stain,conveyor,ginger,
-    stars:[starBase,Math.round(starBase*1.55),Math.round(starBase*2.2)],endless};
+    stars,endless,route:rt,coinMult,scoreMult,specialCap,obstacles};
 }
 function randType(rng,types,bias){ /* bias: {t,p} 订单食材偏置 */
   if(bias&&rng()<bias.p)return bias.t;
@@ -413,7 +431,7 @@ function* resolveGen(st,rng,opts){
       }
       const inGroups=new Set();
       for(const g of groups)for(const[r,c]of g.cells){seedCells.push([r,c]);inGroups.add(r*W+c)}
-      if(best&&!opts.noCreate){
+      if(best&&!opts.noCreate&&chain===1&&(st.specialsCreated||0)<(st.def.specialCap||8)){
         let cell=null;
         if(opts.swapCell&&best.group.cells.some(([r,c])=>r===opts.swapCell[0]&&c===opts.swapCell[1]))cell=opts.swapCell;
         else if(best.kind==='bomb')cell=best.group.cells.find(([r,c])=>cellGroupCount[r*W+c]>1)||best.group.cells[1];
@@ -429,7 +447,7 @@ function* resolveGen(st,rng,opts){
     const mult=Math.pow(2,Math.min(chain-1,5));
     yield{kind:'willClear',cells,gingerHit:expanded.gingerHit,chain,created};
     const res=applyClear(st,cells,expanded.gingerHit);
-    if(created){
+    if(created){st.specialsCreated=(st.specialsCreated||0)+1;
       const tile=st.board[created.r][created.c];
       if(tile){if(created.kind==='rainbow'){tile.t=6;tile.sp='rainbow'}else{tile.t=created.t;tile.sp=created.kind}}
     }
@@ -516,16 +534,16 @@ function spawnCustomer(st,rng){
   const cu=pool[Math.floor(rng()*pool.length)];
   const wants={};
   const nTypes=st.def.n<8?1:(rng()<0.55?1:2);
-  const base=6+Math.floor(st.def.n/5);
+  const base=5+Math.floor(st.def.n/8);
   const t1=rng()<0.45?cu.fav%st.def.types:Math.floor(rng()*st.def.types);
   wants[t1]=base+Math.floor(rng()*4);
-  if(nTypes===2){let t2=Math.floor(rng()*st.def.types);if(t2===t1)t2=(t2+1)%st.def.types;wants[t2]=4+Math.floor(rng()*4)}
-  if(st.def.n===1&&st.served===0&&st.customers.length===0){wants[0]=5;delete wants[1]}
+  if(nTypes===2){let t2=Math.floor(rng()*st.def.types);if(t2===t1)t2=(t2+1)%st.def.types;wants[t2]=3+Math.floor(rng()*3)}
+  if(st.def.n===1&&st.served===0&&st.customers.length===0){for(const k in wants)delete wants[k];wants[0]=5}
   const maxP=st.def.patience*cu.pat*(0.9+rng()*0.25);
   return{cid:cu.id,wants,got:{},patience:maxP,maxPatience:maxP,cu};
 }
-function newLevelState(n,rng,preset){
-  const def=levelDef(n);
+function newLevelState(n,rng,preset,route){
+  const def=levelDef(n,route);
   let parts;
   if(preset&&n===1){
     const board=preset.map(row=>row.split('').map(ch=>mkTile(+ch)));
@@ -534,14 +552,14 @@ function newLevelState(n,rng,preset){
   const st={def,board:parts.board,ice:parts.ice,stain:parts.stain,
     movesLeft:def.moves,score:0,served:0,hearts:3,customers:[],collectedTotal:{},
     obstaclesCleared:0,obstaclesTotal:def.ice+def.stain+def.ginger,over:false,won:false,
-    elapsed:0,rushUntil:0,rushCount:0,lastRushAt:-99,revived:false,ordersDone:0,ordersLost:0};
+    elapsed:0,rushUntil:0,rushCount:0,lastRushAt:-99,revived:false,ordersDone:0,ordersLost:0,rushMeter:0,focusCid:null,specialsCreated:0};
   for(let i=0;i<def.customers;i++)st.customers.push(spawnCustomer(st,rng));
   return st;
 }
 function orderBias(st){
-  /* 补位食材偏向最急顾客想要的食材，让订单可完成 */
-  let best=null,bestP=1e9;
-  for(const cu of st.customers){if(cu.patience<bestP){bestP=cu.patience;best=cu}}
+  /* 补位食材偏向聚焦/最急顾客想要的食材，让订单可完成 */
+  let best=st.customers.find(cu=>cu.cid===st.focusCid)||null,bestP=1e9;
+  if(!best)for(const cu of st.customers){if(cu.patience<bestP){bestP=cu.patience;best=cu}}
   if(!best)return null;
   for(const t in best.wants)if((best.got[t]||0)<best.wants[t])return{t:+t,p:0.08};
   return null;
@@ -549,7 +567,7 @@ function orderBias(st){
 /* 收集食材喂给顾客（先喂最急的），返回完成订单列表 */
 function feedCustomers(st,collected,rng,coinMult){
   const done=[];
-  const sorted=st.customers.slice().sort((a,b)=>a.patience/b.maxPatience-b.patience/b.maxPatience);
+  const sorted=st.customers.slice().sort((a,b)=>((b.cid===st.focusCid)-(a.cid===st.focusCid))||(a.patience/a.maxPatience-b.patience/b.maxPatience));
   for(const t in collected){
     let left=collected[t];
     st.collectedTotal[t]=(st.collectedTotal[t]||0)+left;
@@ -565,10 +583,11 @@ function feedCustomers(st,collected,rng,coinMult){
     const complete=Object.keys(cu.wants).every(t=>(cu.got[t]||0)>=cu.wants[t]);
     if(complete){
       const wantTotal=Object.values(cu.wants).reduce((a,b)=>a+b,0);
-      const tip=Math.round((8+22*(cu.patience/cu.maxPatience))*cu.cu.tip);
-      const coins=Math.round((12+wantTotal*2+tip*0.7)*(coinMult||1));
-      done.push({cu,coins,score:400+wantTotal*60});
-      st.score+=400+wantTotal*60;st.served++;st.ordersDone++;
+      const tip=Math.round((4+10*(cu.patience/cu.maxPatience))*cu.cu.tip);
+      const coins=Math.round((5+wantTotal*0.7+tip*0.22)*(coinMult||1));
+      const oScore=Math.round((160+wantTotal*22)*(st.def.scoreMult||1));
+      done.push({cu,coins,score:oScore});
+      st.score+=oScore;st.served++;st.ordersDone++;
       st.customers.splice(i,1);
       st.customers.push(spawnCustomer(st,rng));
     }
@@ -614,71 +633,77 @@ const PRESET_L1="04134201/20300213/33102020/04423440/01233001/20404020/03023440/
 const TYPE_NAMES={zh:['三文鱼','金枪鱼','玉子','牛油果','鲜虾','海胆'],en:['Salmon','Tuna','Tamago','Avocado','Shrimp','Uni']};
 const I18N={
 zh:{moves:'步数',score:'分数',level:'关卡',hammer:'锤子',shuffle:'洗牌',time:'加时',decor:'装修',guests:'图鉴',
- goalOrders:(a,b)=>`🍽️ 服务顾客 ${a}/${b}`,goalScore:(a,b)=>`⭐ 得分 ${a}/${b}`,goalClear:(a,b)=>`🧹 清除障碍 ${a}/${b}`,
+ goalOrders:(a,b)=>`服务顾客 ${a}/${b}`,goalScore:(a,b)=>`得分 ${a}/${b}`,goalClear:(a,b)=>`🧹 清除障碍 ${a}/${b}`,
  chain2:'连锁！',chain3:'漂亮！',chain4:'太厉害了！',chain5:'寿司大师！',rush:'🔥 RUSH HOUR!',combo:'双特殊合成！',
  orderDone:'订单完成',angry:'顾客走了！💢',win:'通关啦！',lose:'差一点…',next:'下一关 ▶',replay:'重玩',levels:'关卡地图',
- reviveShare:'📣 分享续命 +5步',reviveCoin:'🪙 150 续命 +5步',giveUp:'放弃本关',doubleShare:'📣 分享金币翻倍',
+ reviveShare:'📣 分享续命 +5步',reviveCoin:'🪙 120 续命 +5步',giveUp:'放弃本关',doubleShare:'📣 分享金币翻倍',
  shared:'分享成功！',copied:'已复制，去粘贴分享吧',revived:'+5 步，继续！',coinsGot:'金币',best:'最高分',
  buyProp:(p)=>`🪙${p} 购买`,notEnough:'金币不够啦',hammerTip:'点一块寿司敲碎它',shuffled:'已洗牌',timeAdded:'顾客耐心 +20秒',
  daily:'每日订单',dailyDesc:(n,t)=>`今天收集 ${n} 个${t}`,claim:'领取',claimed:'已领取',signin:'连签奖励',day:(d)=>`第${d}天`,
- repair:'🪙100 补签',streak:(d)=>`连签 ${d} 天`,decorTitle:'餐厅装修',owned:'已拥有',needLevel:(n)=>`第${n}关解锁`,
+ repair:'🪙80 补签',streak:(d)=>`连签 ${d} 天`,decorTitle:'餐厅装修',owned:'已拥有',needLevel:(n)=>`第${n}关解锁`,
  guestsTitle:'顾客图鉴',lockedGuest:(n)=>`第${n}关出现`,servedN:(n)=>`服务过 ${n} 次`,fav:(t)=>`最爱${t}`,
  menu:'菜单',restart:'重开本关',soundOn:'音效开',soundOff:'音效关',resetSave:'重置存档',resetAsk:'确定重置全部进度？',
  confirm:'确定',cancel:'取消',close:'关闭',endless:'无尽',zoneDone:'整区完成！',bonusMove:'每关 +1 步',bonusCoin:'金币 +10%',
  bonusPat:'顾客耐心 +10秒',bonusScore:'得分 +10%',bonusProp:'每关首次通关道具+1',bonusTip:'小费翻倍',
  shareCopiedTitle:'📋 已复制分享文案',shareCopiedDesc:'去粘贴分享给朋友，回来点确认领取奖励',shareConfirmBtn:'我已分享，领取奖励',shareWait:(s)=>`请先去分享（${s}秒后可确认）`,
  loseMoves:'步数用完了',loseHearts:'顾客都气走了',almost:'就差一点！',newGuest:'新顾客解锁！',dailyDone:'每日订单完成！',
- propGot:'道具 +1',welcomeBack:'欢迎回来！',goalAlmost:'就差一个！'},
+ propGot:'道具 +1',welcomeBack:'欢迎回来！',goalAlmost:'就差一个！',
+ routeTitle:(n)=>`第 ${n} 关 · 选路线`,routeOrders:'订单路线',routeOrdersD:'🪙 金币 ×1.5 · 顾客耐心 -8%',
+ routeScore:'分数路线',routeScoreD:'⭐ 得分 ×1.2 · 金币 ×0.85',routeCalm:'稳健路线',routeCalmD:'👣 +2 步 · 耐心 +18% · 金币 ×0.65',
+ focusTip:'🎯 已聚焦这位顾客，食材优先给他',focusOff:'取消聚焦',shuffleCost:'洗牌用掉 1 步'},
 en:{moves:'Moves',score:'Score',level:'Level',hammer:'Hammer',shuffle:'Shuffle',time:'+Time',decor:'Decor',guests:'Guests',
- goalOrders:(a,b)=>`🍽️ Serve guests ${a}/${b}`,goalScore:(a,b)=>`⭐ Score ${a}/${b}`,goalClear:(a,b)=>`🧹 Clear blockers ${a}/${b}`,
+ goalOrders:(a,b)=>`Serve guests ${a}/${b}`,goalScore:(a,b)=>`Score ${a}/${b}`,goalClear:(a,b)=>`🧹 Clear blockers ${a}/${b}`,
  chain2:'Chain!',chain3:'Nice!',chain4:'Amazing!',chain5:'Sushi Master!',rush:'🔥 RUSH HOUR!',combo:'Double Special!',
  orderDone:'Order done',angry:'Guest left! 💢',win:'Level Clear!',lose:'So close…',next:'Next ▶',replay:'Replay',levels:'Levels',
- reviveShare:'📣 Share for +5 moves',reviveCoin:'🪙150 for +5 moves',giveUp:'Give up',doubleShare:'📣 Share to double coins',
+ reviveShare:'📣 Share for +5 moves',reviveCoin:'🪙120 for +5 moves',giveUp:'Give up',doubleShare:'📣 Share to double coins',
  shared:'Shared!',copied:'Copied — paste to share',revived:'+5 moves, go!',coinsGot:'Coins',best:'Best',
  buyProp:(p)=>`Buy 🪙${p}`,notEnough:'Not enough coins',hammerTip:'Tap a tile to smash it',shuffled:'Shuffled!',timeAdded:'Patience +20s',
  daily:'Daily Order',dailyDesc:(n,t)=>`Collect ${n} ${t} today`,claim:'Claim',claimed:'Claimed',signin:'Daily Rewards',day:(d)=>`Day ${d}`,
- repair:'🪙100 repair streak',streak:(d)=>`${d}-day streak`,decorTitle:'Restaurant Decor',owned:'Owned',needLevel:(n)=>`Unlocks Lv.${n}`,
+ repair:'🪙80 repair streak',streak:(d)=>`${d}-day streak`,decorTitle:'Restaurant Decor',owned:'Owned',needLevel:(n)=>`Unlocks Lv.${n}`,
  guestsTitle:'Guest Book',lockedGuest:(n)=>`Appears at Lv.${n}`,servedN:(n)=>`Served ${n}×`,fav:(t)=>`Loves ${t}`,
  menu:'Menu',restart:'Restart level',soundOn:'Sound on',soundOff:'Sound off',resetSave:'Reset save',resetAsk:'Reset all progress?',
  confirm:'Confirm',cancel:'Cancel',close:'Close',endless:'Endless',zoneDone:'Zone complete!',bonusMove:'+1 move every level',bonusCoin:'+10% coins',
  bonusPat:'+10s guest patience',bonusScore:'+10% score',bonusProp:'Free prop on first clear of each level',bonusTip:'Double tips',
  shareCopiedTitle:'📋 Share text copied',shareCopiedDesc:'Paste it to share with friends, then come back to claim',shareConfirmBtn:'I shared — claim reward',shareWait:(s)=>`Share first (confirm in ${s}s)`,
  loseMoves:'Out of moves',loseHearts:'Guests stormed out',almost:'So close!',newGuest:'New guest unlocked!',dailyDone:'Daily order done!',
- propGot:'Prop +1',welcomeBack:'Welcome back!',goalAlmost:'One more!'},
+ propGot:'Prop +1',welcomeBack:'Welcome back!',goalAlmost:'One more!',
+ routeTitle:(n)=>`Level ${n} · Pick a route`,routeOrders:'Order Route',routeOrdersD:'🪙 Coins ×1.5 · patience -8%',
+ routeScore:'Score Route',routeScoreD:'⭐ Score ×1.2 · coins ×0.85',routeCalm:'Calm Route',routeCalmD:'👣 +2 moves · patience +18% · coins ×0.65',
+ focusTip:'🎯 Focused — ingredients go to this guest first',focusOff:'Focus off',shuffleCost:'Shuffle uses 1 move'},
 };
 const DECOR_ZONES=[
  {id:'sign',zh:'招牌',en:'Signboard',bonus:'bonusCoin',items:[
-  {ic:'🪧',zh:'木招牌',en:'Wood Sign',cost:60,lv:1},{ic:'🏮',zh:'红灯笼',en:'Red Lantern',cost:120,lv:2},
-  {ic:'🎏',zh:'鲤鱼旗',en:'Koi Flag',cost:220,lv:5},{ic:'💡',zh:'霓虹字',en:'Neon Sign',cost:380,lv:9},
-  {ic:'🌸',zh:'樱花枝',en:'Sakura Branch',cost:600,lv:14},{ic:'👑',zh:'金字招牌',en:'Golden Sign',cost:1000,lv:20}]},
+  {ic:'🪧',zh:'木招牌',en:'Wood Sign',cost:150,lv:1},{ic:'🏮',zh:'红灯笼',en:'Red Lantern',cost:260,lv:2},
+  {ic:'🎏',zh:'鲤鱼旗',en:'Koi Flag',cost:430,lv:5},{ic:'💡',zh:'霓虹字',en:'Neon Sign',cost:680,lv:9},
+  {ic:'🌸',zh:'樱花枝',en:'Sakura Branch',cost:1050,lv:14},{ic:'👑',zh:'金字招牌',en:'Golden Sign',cost:1550,lv:20}]},
  {id:'counter',zh:'柜台',en:'Counter',bonus:'bonusMove',items:[
-  {ic:'🪵',zh:'原木柜台',en:'Wood Counter',cost:80,lv:1},{ic:'🍶',zh:'清酒瓶架',en:'Sake Shelf',cost:160,lv:4},
-  {ic:'🔪',zh:'名刀架',en:'Knife Rack',cost:300,lv:8},{ic:'🧊',zh:'冰鲜台',en:'Ice Display',cost:500,lv:13},
-  {ic:'✨',zh:'大理石台',en:'Marble Top',cost:850,lv:19}]},
+  {ic:'🪵',zh:'原木柜台',en:'Wood Counter',cost:170,lv:1},{ic:'🍶',zh:'清酒瓶架',en:'Sake Shelf',cost:320,lv:4},
+  {ic:'🔪',zh:'名刀架',en:'Knife Rack',cost:520,lv:8},{ic:'🧊',zh:'冰鲜台',en:'Ice Display',cost:830,lv:13},
+  {ic:'✨',zh:'大理石台',en:'Marble Top',cost:1280,lv:19}]},
  {id:'lights',zh:'灯饰',en:'Lighting',bonus:'bonusPat',items:[
-  {ic:'🕯️',zh:'烛光',en:'Candles',cost:70,lv:2},{ic:'🏮',zh:'纸灯笼串',en:'Lantern String',cost:150,lv:5},
-  {ic:'💎',zh:'水晶吊灯',en:'Chandelier',cost:320,lv:10},{ic:'🌙',zh:'月亮灯',en:'Moon Lamp',cost:550,lv:16},
-  {ic:'🌟',zh:'星空顶',en:'Star Ceiling',cost:900,lv:23}]},
+  {ic:'🕯️',zh:'烛光',en:'Candles',cost:160,lv:2},{ic:'🏮',zh:'纸灯笼串',en:'Lantern String',cost:300,lv:5},
+  {ic:'💎',zh:'水晶吊灯',en:'Chandelier',cost:500,lv:10},{ic:'🌙',zh:'月亮灯',en:'Moon Lamp',cost:800,lv:16},
+  {ic:'🌟',zh:'星空顶',en:'Star Ceiling',cost:1220,lv:23}]},
  {id:'seats',zh:'座椅',en:'Seating',bonus:'bonusScore',items:[
-  {ic:'🪑',zh:'木椅',en:'Wood Chairs',cost:90,lv:3},{ic:'🛋️',zh:'卡座沙发',en:'Booth Sofa',cost:200,lv:7},
-  {ic:'🎎',zh:'榻榻米',en:'Tatami',cost:360,lv:12},{ic:'🌿',zh:'绿植隔断',en:'Plant Divider',cost:580,lv:18},
-  {ic:'🏯',zh:'包间',en:'Private Room',cost:950,lv:26}]},
+  {ic:'🪑',zh:'木椅',en:'Wood Chairs',cost:190,lv:3},{ic:'🛋️',zh:'卡座沙发',en:'Booth Sofa',cost:360,lv:7},
+  {ic:'🎎',zh:'榻榻米',en:'Tatami',cost:580,lv:12},{ic:'🌿',zh:'绿植隔断',en:'Plant Divider',cost:920,lv:18},
+  {ic:'🏯',zh:'包间',en:'Private Room',cost:1400,lv:26}]},
  {id:'wall',zh:'墙饰',en:'Wall Art',bonus:'bonusProp',items:[
-  {ic:'🖼️',zh:'浮世绘',en:'Ukiyo-e',cost:100,lv:4},{ic:'🐟',zh:'鱼拓画',en:'Fish Print',cost:210,lv:8},
-  {ic:'⛩️',zh:'鸟居模型',en:'Torii Model',cost:390,lv:14},{ic:'🎐',zh:'风铃墙',en:'Wind Chimes',cost:620,lv:21},
-  {ic:'🏆',zh:'冠军奖杯',en:'Trophy',cost:980,lv:30}]},
+  {ic:'🖼️',zh:'浮世绘',en:'Ukiyo-e',cost:220,lv:4},{ic:'🐟',zh:'鱼拓画',en:'Fish Print',cost:410,lv:8},
+  {ic:'⛩️',zh:'鸟居模型',en:'Torii Model',cost:660,lv:14},{ic:'🎐',zh:'风铃墙',en:'Wind Chimes',cost:1040,lv:21},
+  {ic:'🏆',zh:'冠军奖杯',en:'Trophy',cost:1560,lv:30}]},
  {id:'tank',zh:'鱼缸',en:'Aquarium',bonus:'bonusTip',items:[
-  {ic:'🐠',zh:'小鱼缸',en:'Small Tank',cost:110,lv:5},{ic:'🦐',zh:'活虾池',en:'Shrimp Pool',cost:240,lv:10},
-  {ic:'🦀',zh:'螃蟹缸',en:'Crab Tank',cost:420,lv:16},{ic:'🐙',zh:'章鱼缸',en:'Octopus Tank',cost:680,lv:24},
-  {ic:'🐡',zh:'河豚缸',en:'Puffer Tank',cost:1100,lv:34},{ic:'🐳',zh:'鲸鱼缸',en:'Whale Tank',cost:1600,lv:45}]},
+  {ic:'🐠',zh:'小鱼缸',en:'Small Tank',cost:250,lv:5},{ic:'🦐',zh:'活虾池',en:'Shrimp Pool',cost:420,lv:10},
+  {ic:'🦀',zh:'螃蟹缸',en:'Crab Tank',cost:650,lv:16},{ic:'🐙',zh:'章鱼缸',en:'Octopus Tank',cost:980,lv:24},
+  {ic:'🐡',zh:'河豚缸',en:'Puffer Tank',cost:1450,lv:34},{ic:'🐳',zh:'鲸鱼缸',en:'Whale Tank',cost:2050,lv:45}]},
 ];
-const PROP_PRICE={hammer:80,shuffle:60,time:60};
-const SIGNIN_REWARDS=[{coins:50},{prop:'hammer'},{coins:80},{prop:'shuffle'},{coins:120},{prop:'time',coins:60},{coins:300,prop:'hammer'}];
+const PROP_PRICE={hammer:180,shuffle:150,time:150};
+const SIGNIN_REWARDS=[{coins:20},{prop:'hammer'},{coins:35},{prop:'shuffle'},{coins:55},{prop:'time',coins:25},{coins:110,prop:'hammer'}];
 /* ===== 存档 ===== */
 const SAVE_KEY='sushi-rush-match-save-v1';
 const urlParams=new URLSearchParams(location.search);
 function todayStr(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function defaultSave(){return{coins:120,props:{hammer:1,shuffle:1,time:1},unlocked:1,stars:{},decor:[],
+function defaultSave(){return{coins:40,props:{hammer:1,shuffle:1,time:1},unlocked:1,stars:{},decor:[],
  guestsSeen:{},guestsServed:{},lang:null,muted:false,best:0,totalServed:0,firstDay:todayStr(),lastDay:null,
  signin:{streak:0,lastClaim:null,repairedCycle:-1},daily:{date:null,type:0,target:40,progress:0,claimed:false},
  curLevel:1,sessions:0,rushSeen:false,bonusPropLevels:{},rev:0,updatedAt:0}}
@@ -910,7 +935,7 @@ function nigiriTop(ctx,s,c1,c2,stripes){
 }
 function drawTileSprite(ctx,s,t,sp){
   ctx.clearRect(0,0,s,s);plateShadow(ctx,s);
-  if(t===0){riceBase(ctx,s);nigiriTop(ctx,s,'#ffb27a','#ff7a45',true)}
+  if(t===0){riceBase(ctx,s);nigiriTop(ctx,s,'#ff9a3d','#f25c05',true)}
   else if(t===1){riceBase(ctx,s);nigiriTop(ctx,s,'#f2546a','#c41f36',false);
     ctx.strokeStyle='rgba(255,180,190,.5)';ctx.lineWidth=s*0.03;
     ctx.beginPath();ctx.moveTo(s*0.24,s*0.3);ctx.quadraticCurveTo(s*0.5,s*0.42,s*0.78,s*0.3);ctx.stroke()}
@@ -937,13 +962,13 @@ function drawTileSprite(ctx,s,t,sp){
   }
   else if(t===4){
     riceBase(ctx,s);
-    ctx.strokeStyle='#ffb3a0';ctx.lineCap='round';ctx.lineWidth=s*0.21;
+    ctx.strokeStyle='#ff5a7a';ctx.lineCap='round';ctx.lineWidth=s*0.23;
     ctx.beginPath();ctx.moveTo(s*0.24,s*0.58);ctx.quadraticCurveTo(s*0.3,s*0.26,s*0.62,s*0.26);
     ctx.quadraticCurveTo(s*0.84,s*0.28,s*0.82,s*0.5);ctx.stroke();
-    ctx.strokeStyle='#ff7a66';ctx.lineWidth=s*0.045;
+    ctx.strokeStyle='#fff0f3';ctx.lineWidth=s*0.06;
     for(let i=0;i<4;i++){const a=-2.4+i*0.62;const cx=s*0.55+Math.cos(a)*s*0.27,cy=s*0.44+Math.sin(a)*s*0.19;
       ctx.beginPath();ctx.moveTo(cx-s*0.05,cy-s*0.07);ctx.lineTo(cx+s*0.05,cy+s*0.07);ctx.stroke()}
-    ctx.fillStyle='#ff6b57';ctx.beginPath();
+    ctx.fillStyle='#e83a5e';ctx.beginPath();
     ctx.moveTo(s*0.82,s*0.46);ctx.lineTo(s*0.97,s*0.3);ctx.lineTo(s*0.95,s*0.52);ctx.lineTo(s*0.98,s*0.68);
     ctx.lineTo(s*0.8,s*0.6);ctx.closePath();ctx.fill();
     ctx.fillStyle='rgba(255,255,255,.5)';ctx.beginPath();
@@ -1160,17 +1185,17 @@ function drawScene(){
     for(let i=0;i<6;i++){ctx.beginPath();ctx.arc(tx+12+((i*29)%(tw-24)),ty+th-8-((i*17)%(th-20)),2,0,Math.PI*2);ctx.fill()}
   }
   /* 招牌 */
-  const signW=Math.min(210,w*0.46),sx=(w-signW)/2;
-  ctx.fillStyle='#6b4a2f';rr(ctx,sx-4,4,signW+8,40,9);ctx.fill();
-  ctx.fillStyle=signN>=4?'#3a1a2e':'#8a2f3a';rr(ctx,sx,7,signW,34,7);ctx.fill();
+  const signW=Math.min(196,w*0.44),sx=(w-signW)/2;
+  ctx.fillStyle='#6b4a2f';rr(ctx,sx-4,3,signW+8,33,9);ctx.fill();
+  ctx.fillStyle=signN>=4?'#3a1a2e':'#8a2f3a';rr(ctx,sx,6,signW,27,7);ctx.fill();
   ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.font='900 21px "PingFang SC",sans-serif';
+  ctx.font='900 18px "PingFang SC",sans-serif';
   if(signN>=4){ctx.shadowColor='#ff5a9a';ctx.shadowBlur=13}
   ctx.fillStyle='#ffe9b8';
-  ctx.fillText(lang==='zh'?'🍣 寿司连锁':'🍣 SUSHI RUSH',w/2,25);
+  ctx.fillText(lang==='zh'?'🍣 寿司连锁':'🍣 SUSHI RUSH',w/2,20);
   ctx.shadowBlur=0;
-  if(signN>=2){ctx.font='21px serif';ctx.fillText('🏮',sx-16,24);ctx.fillText('🏮',sx+signW+16,24)}
-  if(signN>=3){ctx.font='19px serif';ctx.fillText('🎏',24,24);if(tankN<1)ctx.fillText('🎏',w-24,24)}
+  if(signN>=2){ctx.font='19px serif';ctx.fillText('🏮',sx-15,20);ctx.fillText('🏮',sx+signW+15,20)}
+  if(signN>=3){ctx.font='17px serif';ctx.fillText('🎏',20,20);if(tankN<1)ctx.fillText('🎏',w-20,20)}
   if(signN>=5){ctx.font='17px serif';ctx.fillText('🌸',sx+8,8);ctx.fillText('🌸',sx+signW-8,8)}
   /* 灯串 */
   if(lightN>=1){
@@ -1208,7 +1233,7 @@ const tileVis=new Map(); /* id -> {x,y,scale,alpha,pop} 坐标为格单位 */
 let particles=[],floaters=[];
 let sessionStart=Date.now(),levelStartAt=Date.now(),movesUsed=0,specialsMade=0,firstSpecialAt=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function coinMultNow(){return (G&&Date.now()<G.rushUntil?2:1)*(hasBonus('bonusCoin')?1.1:1)}
+function coinMultNow(){return (G&&Date.now()<G.rushUntil?2:1)*(hasBonus('bonusCoin')?1.1:1)*(G?G.def.coinMult||1:1)}
 function addCoins(n,why){
   n=Math.round(n);save.coins=Math.max(0,save.coins+n);persist();updateHUD();
   return n;
@@ -1249,7 +1274,7 @@ function syncVis(spawned){
   }
   for(const id of[...tileVis.keys()])if(!seen.has(id))tileVis.delete(id);
 }
-const TYPE_COLORS=['#ff8a4d','#e83a4e','#ffc94d','#7ac74f','#ffb3a0','#f5a623'];
+const TYPE_COLORS=['#ff7a1a','#c41f36','#ffc94d','#7ac74f','#ff5a7a','#f5a623'];
 function burst(cx,cy,count,colors,power){
   for(let i=0;i<count;i++){
     const a=Math.random()*Math.PI*2,v=(0.6+Math.random()*1.6)*(power||1);
@@ -1419,8 +1444,10 @@ function updateHUD(){
   $('movesNum').className=G.movesLeft<=5?'low':'';
   $('movesNum').id='movesNum';
   const p=goalProgress(G);
-  $('goalText').textContent=G.def.goal==='orders'?t('goalOrders')(p.cur,p.target)
-    :G.def.goal==='score'?t('goalScore')(p.cur,p.target):t('goalClear')(p.cur,p.target);
+  const routeIc={orders:'🍽️',score:'⭐',calm:'🌿'}[G.def.route]||'';
+  $('goalText').textContent=routeIc+' '+(G.def.goal==='orders'?t('goalOrders')(p.cur,p.target)
+    :G.def.goal==='score'?t('goalScore')(p.cur,p.target):t('goalClear')(p.cur,p.target));
+  $('rushMeterFill').style.width=Math.min(100,G.rushMeter||0)+'%';
   $('goalFill').style.width=Math.min(100,p.cur/p.target*100)+'%';
   $('hearts').textContent='❤️'.repeat(Math.max(0,G.hearts))+'🖤'.repeat(Math.max(0,3-G.hearts));
   const target=G.score;
@@ -1443,10 +1470,13 @@ function custMood(cu){
   return ratio<0.22?'angry':ratio<0.45?'wow':'normal';
 }
 function renderCustomers(animIdx){
-  const wrap=$('customers');wrap.innerHTML='';
+  const wrap=$('customers');wrap.innerHTML='';wrap.dataset.count=G.customers.length;
   G.customers.forEach((cu,i)=>{
     const div=document.createElement('div');
-    div.className='cust'+(i===animIdx?' enter':'');
+    div.className='cust'+(i===animIdx?' enter':'')+(G.focusCid===cu.cid?' focus':'');
+    div.onclick=()=>{if(busy||panelOpen||G.over)return;audioInit();
+      G.focusCid=G.focusCid===cu.cid?null:cu.cid;SFX.click();
+      toast(G.focusCid!==null?t('focusTip'):t('focusOff'));renderCustomers(-1)};
     div.dataset.cid=cu.cid;
     const wants=Object.keys(cu.wants).map(tp=>{
       const got=cu.got[tp]||0,need=cu.wants[tp];
@@ -1511,7 +1541,7 @@ async function runResolve(gen){
       }
       await sleep(90);
     }else if(ev.kind==='cleared'){
-      G.score+=Math.round(ev.score*(hasBonus('bonusScore')?1.1:1));
+      G.score+=Math.round(ev.score*(hasBonus('bonusScore')?1.1:1)*(G.def.scoreMult||1));
       G.obstaclesCleared+=ev.obstacles;
       let cx=0,cy=0,n=0;
       for(const ct of ev.clearedTiles){
@@ -1531,11 +1561,10 @@ async function runResolve(gen){
         if(navigator.vibrate)navigator.vibrate(ev.chain>=3?35:18);
         banner(t(ev.chain>=5?'chain5':ev.chain===4?'chain4':ev.chain===3?'chain3':'chain2')+' ×'+Math.pow(2,ev.chain-1),
           ev.chain>=4?'#ff9ad5':ev.chain===3?'#ffd94d':'#a4e84d');
-        const bonusCoins=Math.round(ev.chain*2*coinMultNow());
-        addCoins(bonusCoins);floater(cx,cy+0.45,'🪙+'+bonusCoins,'#ffc94d',17);
+        if(ev.chain>=3){const bonusCoins=3;addCoins(bonusCoins);floater(cx,cy+0.45,'🪙+'+bonusCoins,'#ffc94d',17)}
       }
       if(ev.created){
-        specialsMade++;
+        specialsMade++;G.rushMeter=Math.min(100,(G.rushMeter||0)+8);
         if(!firstSpecialAt)firstSpecialAt=G.elapsed;
         const vis=tileVis.get(G.board[ev.created.r][ev.created.c].id);
         if(vis)vis.pop=1.4;
@@ -1559,7 +1588,7 @@ async function runResolve(gen){
   return{result,chainSeen};
 }
 async function onOrderDone(d){
-  SFX.order();SFX.coin();
+  SFX.order();SFX.coin();G.rushMeter=Math.min(100,(G.rushMeter||0)+10);
   save.totalServed++;save.guestsServed[d.cu.cid]=(save.guestsServed[d.cu.cid]||0)+1;
   const coins=addCoins(d.coins*(hasBonus('bonusTip')?1.5:1));
   toast('🍽️ '+t('orderDone')+'  🪙+'+coins);
@@ -1577,8 +1606,8 @@ async function onOrderDone(d){
 }
 function onGuestsLeft(left){
   for(const cu of left){
-    SFX.angry();addCoins(-15);
-    toast(t('angry')+' 🪙-15');
+    SFX.angry();addCoins(-8);G.rushMeter=Math.min(100,(G.rushMeter||0)+45);
+    toast(t('angry')+' 🪙-8');
     track('guest_left',{level:G.def.n});
   }
   renderCustomers(G.customers.length-1);
@@ -1615,20 +1644,18 @@ async function afterMove(chainSeen){
   if(G.def.conveyor.length&&!G.over){
     conveyorShift(G);syncVis();await sleep(300);
     if(findMatches(G).length){
-      const r=await runResolve(resolveGen(G,rng,{bias:orderBias(G)}));
+      const r=await runResolve(resolveGen(G,rng,{bias:orderBias(G),noCreate:true}));
       chainSeen=Math.max(chainSeen,r.chainSeen);
     }
   }
-  /* Rush Hour：耐心告急+连锁3+ 为主触发；首局保底排期保证第2关内必现一次 */
+  /* Rush Hour：连锁/订单/客人离开攒满🔥条，只在有压力时翻盘触发，通关那步不触发 */
+  if(chainSeen>=2)G.rushMeter=Math.min(100,(G.rushMeter||0)+14*chainSeen);
   const minPat=G.customers.length?Math.min(...G.customers.map(cu=>cu.patience/cu.maxPatience)):1;
-  const firstEver=!save.rushSeen&&G.def.n<=2;
+  const prog=goalProgress(G);
+  const underPressure=minPat<0.62||G.hearts<3||G.movesLeft<=Math.ceil(G.def.moves*0.45);
   let rush=false;
-  if(!G.over&&G.elapsed-G.lastRushAt>35){
-    if(chainSeen>=3&&minPat<0.45)rush=true;
-    else if(G.rushCount===0&&chainSeen>=2&&(minPat<0.55||G.elapsed>50))rush=true;
-    else if(firstEver&&((movesUsed>=7&&chainSeen>=2)||movesUsed>=10||G.elapsed>=85))rush=true;
-    else if(G.rushCount===0&&G.elapsed>=110)rush=true;
-  }
+  if(!G.over&&prog.cur<prog.target&&G.movesLeft>=3&&(G.rushMeter||0)>=100
+     &&underPressure&&G.elapsed-G.lastRushAt>45)rush=true;
   if(rush)await triggerRush();
   if(!G.over&&possibleMoves(G).length===0){
     toast('🔀 '+t('shuffled'));shuffleBoard(G,rng);syncVis();await sleep(350);
@@ -1637,7 +1664,7 @@ async function afterMove(chainSeen){
   if(checkEnd(G))onLevelEnd();
 }
 async function triggerRush(){
-  G.rushCount++;G.lastRushAt=G.elapsed;G.rushUntil=Date.now()+12000;
+  G.rushCount++;G.lastRushAt=G.elapsed;G.rushUntil=Date.now()+12000;G.rushMeter=0;
   if(!save.rushSeen){save.rushSeen=true;persist()}
   banner(t('rush'),'#ff8a5a');SFX.rush();shake=8;
   if(navigator.vibrate)navigator.vibrate([40,40,80]);
@@ -1659,7 +1686,7 @@ async function triggerRush(){
   }
   updatePatienceBars();
   await sleep(520);
-  if(findMatches(G).length)await runResolve(resolveGen(G,rng,{bias:orderBias(G)}));
+  if(findMatches(G).length)await runResolve(resolveGen(G,rng,{bias:orderBias(G),noCreate:true}));
   updateHUD();
 }
 async function playerSwap(a,b){
@@ -1710,11 +1737,11 @@ async function useProp(kind){
   save.props[kind]--;persist();
   track('prop_use',{prop:kind,level:G.def.n});
   if(kind==='shuffle'){
-    busy=true;hintCells=null;
+    busy=true;hintCells=null;G.movesLeft--;movesUsed++;toast('🔀 '+t('shuffleCost'));
     shuffleBoard(G,rng);
     for(const vis of tileVis.values())vis.pop=0.9;
     SFX.special();toast('🔀 '+t('shuffled'));syncVis();
-    await sleep(380);busy=false;
+    await sleep(380);busy=false;if(checkEnd(G))onLevelEnd();
   }else if(kind==='time'){
     for(const cu of G.customers)cu.patience=Math.min(cu.maxPatience,cu.patience+20);
     SFX.order();toast('⏰ '+t('timeAdded'));updatePatienceBars();
@@ -1780,11 +1807,13 @@ boardCv.addEventListener('pointerup',e=>{
 });
 boardCv.addEventListener('contextmenu',e=>e.preventDefault());
 /* ===== 关卡开始 / 结束 ===== */
-function startLevel(n){
+function startLevel(n,route){
+  if(n>1&&!route){openRoute(n);return}
+  closePanel();
   save.curLevel=n;persist();
   const seedParam=urlParams.get('seed');
   rng=mulberry32(seedParam!==null?+seedParam:(n===1?42:(Date.now()%2147483647)));
-  G=newLevelState(n,rng,n===1?PRESET_L1:null);
+  G=newLevelState(n,rng,n===1?PRESET_L1:null,route);
   if(hasBonus('bonusMove'))G.movesLeft+=1;
   if(hasBonus('bonusPat'))for(const cu of G.customers){cu.maxPatience+=10;cu.patience+=10}
   endHandled=false;
@@ -1794,7 +1823,7 @@ function startLevel(n){
   syncVis();
   for(const vis of tileVis.values())vis.y-=8; /* 开局下落 */
   renderCustomers(-1);updateHUD();drawScene();
-  track('level_start',{level:n});
+  track('level_start',{level:n,route:G.def.route});
   if(n===1&&save.sessions<=1)setTimeout(()=>{if(movesUsed===0)hintCells=[[5,4],[6,4]]},700);
 }
 let endHandled=false;
@@ -1803,7 +1832,8 @@ function onLevelEnd(){
   endHandled=true;
   const dur=Math.round((Date.now()-levelStartAt)/1000);
   if(G.won){
-    const bonusScore=G.movesLeft*60;
+    const unusedSpecials=G.board.flat().filter(tl=>tl&&tl.sp).length;
+    const bonusScore=G.movesLeft*40+unusedSpecials*200;
     G.score+=bonusScore;
     let stars=1;
     if(G.score>=G.def.stars[1])stars=2;
@@ -1812,7 +1842,7 @@ function onLevelEnd(){
     save.stars[G.def.n]=Math.max(prevStars,stars);
     if(G.def.n>=save.unlocked&&G.def.n<60)save.unlocked=G.def.n+1;
     if(G.score>save.best)save.best=G.score;
-    let coins=Math.round((30+stars*25+G.movesLeft*2)*(hasBonus('bonusCoin')?1.1:1));
+    let coins=Math.round((12+stars*10+G.movesLeft)*(hasBonus('bonusCoin')?1.1:1)*(G.def.coinMult||1));
     if(prevStars===3)coins=Math.round(coins*0.4);
     /* bonusProp：每关首次通关发1个随机道具，重开/重玩不刷 */
     if(hasBonus('bonusProp')&&!save.bonusPropLevels[G.def.n]){
@@ -1899,7 +1929,7 @@ function ensureDaily(){
   const today=todayStr();
   if(save.daily.date!==today){
     let h=0;for(const ch of today)h=(h*31+ch.charCodeAt(0))>>>0;
-    save.daily={date:today,type:h%6,target:30+(h%4)*5,progress:0,claimed:false};
+    save.daily={date:today,type:h%6,target:45+(h%4)*10,progress:0,claimed:false};
     persist();
   }
 }
@@ -1925,8 +1955,8 @@ function signinState(){
 function claimSignin(repair){
   const st=signinState();if(!st.canClaim)return;
   if(repair){
-    if(save.coins<100){toast(t('notEnough'));return}
-    addCoins(-100);save.signin.streak+=1;
+    if(save.coins<80){toast(t('notEnough'));return}
+    addCoins(-80);save.signin.streak+=1;
     save.signin.lastClaim=todayStr(new Date(Date.now()-864e5));
   }
   const s=save.signin;
@@ -1969,6 +1999,21 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panelOpen&&!panelLo
 function panelHead(title,sub){
   return `<button class="closeX" onclick="closePanel()">✕</button><h2>${title}</h2>${sub?`<div class="sub">${sub}</div>`:''}`;
 }
+function openRoute(n){
+  const cards=[['orders','🍽️','routeOrders','routeOrdersD'],['score','⭐','routeScore','routeScoreD'],
+    ['calm','🌿','routeCalm','routeCalmD']].map(([rt,ic,tk,dk])=>{
+    const def=levelDef(n,rt);
+    const goalTxt=def.goal==='orders'?t('goalOrders')(0,def.goalN)
+      :def.goal==='score'?t('goalScore')(0,def.goalN):t('goalClear')(0,def.goalN);
+    return `<button class="routeCard" data-route="${rt}"><span class="ric">${ic}</span>
+      <span><span class="rt">${t(tk)}</span><br><span class="rd">${t(dk)}</span></span>
+      <span class="rg">${goalTxt}<br>👣 ${def.moves}</span></button>`}).join('');
+  openPanel(`<h2>🗺️ ${t('routeTitle')(n)}</h2>`+cards,true);
+  $('panel').querySelectorAll('.routeCard').forEach(btn=>{
+    btn.onclick=()=>{closePanel();endHandled=false;startLevel(n,btn.dataset.route)};
+  });
+  track('route_offer',{level:n});
+}
 function openWinPanel(stars,coins){
   let doubled=false;
   openPanel(`
@@ -1995,7 +2040,7 @@ function openWinPanel(stars,coins){
       track('double_coins',{level:G.def.n})}
   };
   $('winNext').onclick=()=>{closePanel();endHandled=false;startLevel(G.def.n+1)};
-  $('winReplay').onclick=()=>{closePanel();endHandled=false;startLevel(G.def.n)};
+  $('winReplay').onclick=()=>{closePanel();endHandled=false;startLevel(G.def.n,G.def.route)};
   $('winLevels').onclick=()=>{endHandled=false;openLevels()};
 }
 function openLosePanel(){
@@ -2005,7 +2050,7 @@ function openLosePanel(){
     <h2>😢 ${t('lose')}</h2>
     <div class="sub">${G.hearts<=0?t('loseHearts'):t('loseMoves')} · ${p.cur}/${p.target}</div>
     ${canRevive?`<button class="bigBtn green" id="reviveShare">${t('reviveShare')}</button>
-    <button class="bigBtn" id="reviveCoin" ${save.coins<150?'disabled':''}>${t('reviveCoin')}</button>`:''}
+    <button class="bigBtn" id="reviveCoin" ${save.coins<120?'disabled':''}>${t('reviveCoin')}</button>`:''}
     <div class="rowBtns">
       <button class="bigBtn ghost" id="loseRetry">${t('replay')}</button>
       <button class="bigBtn ghost" id="loseLevels">${t('levels')}</button>
@@ -2027,11 +2072,11 @@ function openLosePanel(){
     };
     $('reviveCoin').onclick=()=>{
       track('revive_click',{level:G.def.n,method:'coins'});
-      if(save.coins<150){toast(t('notEnough'));return}
-      addCoins(-150);grant('coins');
+      if(save.coins<120){toast(t('notEnough'));return}
+      addCoins(-120);grant('coins');
     };
   }
-  $('loseRetry').onclick=()=>{closePanel();endHandled=false;startLevel(G.def.n)};
+  $('loseRetry').onclick=()=>{closePanel();endHandled=false;startLevel(G.def.n,G.def.route)};
   $('loseLevels').onclick=()=>{endHandled=false;openLevels()};
 }
 function openLevels(){
@@ -2122,7 +2167,7 @@ function openDaily(){
        <div style="font-weight:900;font-size:16px">📋 ${t('daily')}</div>
        <div class="want"><canvas id="dailyIcon" width="108" height="108"></canvas>
          ${Math.min(d.progress,d.target)}/${d.target}</div>
-       <div class="sub" style="margin:2px 0 6px">${t('dailyDesc')(d.target,TYPE_NAMES[lang][d.type])} · 🎁 🪙120 🔨+1</div>
+       <div class="sub" style="margin:2px 0 6px">${t('dailyDesc')(d.target,TYPE_NAMES[lang][d.type])} · 🎁 🪙45</div>
        <button class="bigBtn" id="claimDaily" ${d.progress>=d.target&&!d.claimed?'':'disabled'}>
          ${d.claimed?'✅ '+t('claimed'):'🎁 '+t('claim')}</button>
      </div>`);
@@ -2131,8 +2176,8 @@ function openDaily(){
   $('claimSignin').onclick=()=>{claimSignin(false);openDaily()};
   $('claimDaily').onclick=()=>{
     if(save.daily.claimed||save.daily.progress<save.daily.target)return;
-    save.daily.claimed=true;addCoins(120);save.props.hammer++;persist();
-    SFX.coin();toast('🎁 🪙+120 🔨+1');
+    save.daily.claimed=true;addCoins(45);persist();
+    SFX.coin();toast('🎁 🪙+45');
     track('daily_claim',{type:d.type,target:d.target});
     updateHUD();openDaily();
   };
@@ -2158,7 +2203,7 @@ function openMenu(){
      <button class="bigBtn ghost" id="menuLang">🌐 ${lang==='zh'?'English':'中文'}</button>
      <button class="bigBtn ghost" id="menuReset" style="color:#ff9a9a">🗑️ ${t('resetSave')}</button>`);
   $('menuLevels').onclick=openLevels;
-  $('menuRestart').onclick=()=>{closePanel();endHandled=false;startLevel(G.def.n)};
+  $('menuRestart').onclick=()=>{closePanel();endHandled=false;startLevel(G.def.n,G.def.route)};
   $('menuSound').onclick=()=>{toggleMute();openMenu()};
   $('menuLang').onclick=()=>{setLang(lang==='zh'?'en':'zh');openMenu()};
   $('menuReset').onclick=()=>{
@@ -2212,9 +2257,11 @@ window.gameState=function(){
       patience:Math.round(cu.patience),maxPatience:Math.round(cu.maxPatience)})):[],
     hint:hintCells,cellPx,boardRect:{x:rect.x,y:rect.y,w:rect.width,h:rect.height},
     props:Object.assign({},save.props),unlocked:save.unlocked,elapsed:G?Math.round(G.elapsed):0,
-    rush:G?Date.now()<G.rushUntil:false,rushCount:G?G.rushCount:0,movesUsed,specialsMade};
+    rush:G?Date.now()<G.rushUntil:false,rushCount:G?G.rushCount:0,movesUsed,specialsMade,
+    route:G?G.def.route:null,rushMeter:G?Math.round(G.rushMeter||0):0,focusCid:G?G.focusCid:null,
+    goalDef:G?{goal:G.def.goal,goalN:G.def.goalN,moves:G.def.moves,stars:G.def.stars}:null};
 };
-window.__sushi={bestMove,gameState:window.gameState,startLevel,
+window.__sushi={bestMove,gameState:window.gameState,startLevel,openRoute,
   swap:(a,b)=>playerSwap(a,b),closePanel,openLevels,openDecor,openGuests,openDaily};
 (function init(){
   ensureDaily();
